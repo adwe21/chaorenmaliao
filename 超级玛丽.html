@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>超级玛丽</title>
+<style>
+body{margin:0;background:#667eea;display:flex;justify-content:center;align-items:center;height:100vh;font-family:Arial}
+#c{border:4px solid #fff;background:#5c94fc}
+#ui{position:absolute;top:20px;left:20px;background:rgba(0,0,0,0.7);color:#fff;padding:15px;border-radius:10px}
+#ui span{color:gold}
+#btn{margin-top:10px;padding:12px 40px;font-size:18px;background:#e74c3c;color:#fff;border:none;border-radius:25px;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="ui">得分：<span id="s">0</span> | 生命：<span id="l">3</span></div>
+<canvas id="c" width="800" height="500"></canvas>
+<div style="position:absolute;bottom:20px;color:#fff;text-align:center">
+<span style="background:#fff;color:#333;padding:3px 8px;border-radius:3px">←</span>
+<span style="background:#fff;color:#333;padding:3px 8px;border-radius:3px">→</span> 移动 
+<span style="background:#fff;color:#333;padding:3px 8px;border-radius:3px">空格</span> 跳跃
+<br><button id="btn">开始游戏</button>
+</div>
+<script>
+var c=document.getElementById('c'),x=c.getContext('2d');
+var R=false,G=false,S=0,L=3;
+var P={x:100,y:300,w:30,h:40,vx:0,vy:0,g:false};
+var PL=[{x:0,y:450,w:800,h:50},{x:200,y:380,w:150,h:30},{x:400,y:320,w:150,h:30},{x:100,y:260,w:100,h:30}];
+var E=[{x:400,y:418,w:30,h:30,s:2,d:1,st:400,di:150}];
+var C=[{x:250,y:350,g:0},{x:450,y:290,g:0},{x:140,y:230,g:0}];
+var K={};
+function H(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function U(){
+if(!R||G)return;P.vx=0;if(K[37]||K[65])P.vx=-5;if(K[39]||K[68])P.vx=5;
+P.x+=P.vx;if(P.x<0)P.x=0;if(P.x>770)P.x=770;
+P.vy+=0.6;P.y+=P.vy;P.g=false;
+for(var i=0;i<PL.length;i++){var t=PL[i];if(P.x<t.x+t.w&&P.x+P.w>t.x&&P.y<t.y+t.h&&P.y+P.h>t.y){if(P.vy>0&&P.y+P.h-P.vy<=t.y){P.y=t.y-P.h;P.vy=0;P.g=true}}}
+if(P.y>500){L--;document.getElementById('l').innerHTML=L;if(L<=0)G=true;else{P.x=100;P.y=300;P.vy=0}}
+if((K[32]||K[38])&&P.g)P.vy=-12;
+for(var i=0;i<E.length;i++){var e=E[i];e.x+=e.s*e.d;if(Math.abs(e.x-e.st)>e.di)e.d*=-1}
+for(var i=0;i<C.length;i++){if(!C[i].g&&H(P,C[i])){C[i].g=1;S+=100;document.getElementById('s').innerHTML=S}}
+for(var i=E.length-1;i>=0;i--){var e=E[i];if(H(P,e)){if(P.vy>0&&P.y+P.h-P.vy<=e.y+15){E.splice(i,1);S+=200;document.getElementById('s').innerHTML=S;P.vy=-6}else{L--;document.getElementById('l').innerHTML=L;if(L<=0)G=true;else{P.x=100;P.y=300;P.vy=0}}}}
+}
+function D(){
+x.fillStyle='#5c94fc';x.fillRect(0,0,800,500);
+for(var i=0;i<PL.length;i++){var t=PL[i];x.fillStyle='#b22222';x.fillRect(t.x,t.y,t.w,t.h);x.strokeRect(t.x,t.y,t.w,t.h)}
+for(var i=0;i<C.length;i++){if(!C[i].g){x.fillStyle='#f1c40f';x.beginPath();x.arc(C[i].x+10,C[i].y+10,10,0,Math.PI*2);x.fill()}}
+for(var i=0;i<E.length;i++){var e=E[i];x.fillStyle='#8b4513';x.fillRect(e.x,e.y,30,30);x.fillStyle='#fff';x.fillRect(e.x+5,e.y+8,8,8);x.fillRect(e.x+17,e.y+8,8,8);x.fillStyle='#000';x.fillRect(e.x+7,e.y+10,4,4);x.fillRect(e.x+19,e.y+10,4,4)}
+x.fillStyle='#e74c3c';x.fillRect(P.x,P.y,30,40);x.fillStyle='#ffdbac';x.fillRect(P.x+5,P.y+5,20,15);x.fillStyle='#000';x.fillRect(P.x+18,P.y+10,6,6)
+if(G){x.fillStyle='rgba(0,0,0,0.8)';x.fillRect(0,0,800,500);x.fillStyle='#fff';x.font='bold 40px Arial';x.textAlign='center';x.fillText('GAME OVER',400,250);x.fillText('按 R 重新开始',400,300)}
+}
+function LP(){U();D();setTimeout(LP,16)}
+function RS(){P.x=100;P.y=300;P.vx=0;P.vy=0;S=0;L=3;G=false;R=true;E[0]={x:400,y:418,w:30,h:30,s:2,d:1,st:400,di:150};for(var i=0;i<C.length;i++)C[i].g=0;document.getElementById('s').innerHTML=0;document.getElementById('l').innerHTML=3;document.getElementById('btn').style.display='none'}
+document.addEventListener('keydown',function(e){K[e.keyCode]=true;if(e.keyCode===82&&G)RS();if(e.keyCode===32)e.preventDefault()});
+document.addEventListener('keyup',function(e){K[e.keyCode]=false});
+document.getElementById('btn').addEventListener('click',RS);
+LP();
+</script>
+</body>
+</html>
